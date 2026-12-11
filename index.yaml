@@ -2,6 +2,15 @@ apiVersion: v1
 entries:
   netactuate-webhook:
   - apiVersion: v1
+    appVersion: 0.1.43
+    created: "2026-12-11T22:05:03.401978918Z"
+    description: netactuate cert-manager-webhook
+    digest: abe72f22091a83dd932919238b3534f793257b00a7bcc73d12ff03fe54625721
+    name: netactuate-webhook
+    urls:
+    - https://github.com/swills/cert-manager-webhook-netactuate/releases/download/netactuate-webhook-0.1.43/netactuate-webhook-0.1.43.tgz
+    version: 0.1.43
+  - apiVersion: v1
     appVersion: 0.1.42
     created: "2026-10-23T12:38:30.734304364Z"
     description: netactuate cert-manager-webhook
@@ -262,4 +271,4 @@ entries:
     urls:
     - https://github.com/swills/cert-manager-webhook-netactuate/releases/download/netactuate-webhook-v0.1.12/netactuate-webhook-v0.1.12.tgz
     version: v0.1.12
-generated: "2026-10-23T12:38:30.736353459Z"
+generated: "2026-12-11T22:05:03.402178871Z"
