@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing release tag to publish (e.g. v0.1.43)"
+        required: true
+        type: string
 
 env:
   GOGC: 50
@@ -13,6 +19,8 @@ jobs:
     runs-on: arc-runner-set-na
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
 
       - name: Log in to GitHub Docker Registry
         uses: docker/login-action@v4
@@ -37,15 +45,16 @@ jobs:
         with:
           endpoint: docker00
           platforms: linux/amd64
+          # Let Buildx name the node per builder to isolate concurrent jobs.
           append: |
-            - name: docker01
-              platforms: linux/arm64
+            - platforms: linux/arm64
               endpoint: docker01
 
       - name: Build and push
         id: docker_build
         uses: docker/build-push-action@v7
         with:
+          context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository }}/cert-manager-webhook-netactuate:${{ github.ref_name }}
+          tags: ghcr.io/${{ github.repository }}/cert-manager-webhook-netactuate:${{ inputs.release_tag || github.ref_name }}

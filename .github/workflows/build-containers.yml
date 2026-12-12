@@ -30,9 +30,9 @@ jobs:
         with:
           endpoint: docker00
           platforms: linux/amd64
+          # Let Buildx name the node per builder to isolate concurrent jobs.
           append: |
-            - name: docker01
-              platforms: linux/arm64
+            - platforms: linux/arm64
               endpoint: docker01
 
       - name: Build

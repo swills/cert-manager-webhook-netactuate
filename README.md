@@ -64,6 +64,8 @@ helm install --namespace cert-manager netactuate-webhook swills-cert-manager-web
 ```
 
 ## How to test
+
+`task` runs lint, checks the Go packages, and builds the local webhook binary. `task test` and `task cover` use `-tags=offline` to exclude the Kubebuilder and live DNS suites. The integration tests below can change DNS records.
 ```bash
 $ env NETACTUATE_API_KEY='your-api-key' TEST_DOMAIN="example.coM." TEST_RECORD_ID=123456 go test -v ./...
 ```
