@@ -1,0 +1,41 @@
+version: "3"
+
+tasks:
+  default:
+    desc: Lint, test, and build the webhook
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+
+  fmt:
+    desc: Format all Go source files
+    cmds:
+      - golangci-lint fmt
+
+  lint:
+    desc: Lint the project
+    cmds:
+      - golangci-lint run
+
+  test:
+    desc: Check packages without Kubebuilder or live DNS tests
+    cmds:
+      - go test -tags=offline -race -shuffle=on -count=1 ./...
+
+  cover:
+    desc: Report offline coverage by function
+    cmds:
+      - go test -tags=offline -race -shuffle=on -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build the webhook binary
+    sources:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+    generates:
+      - cert-manager-webhook-netactuate
+    cmds:
+      - go build -trimpath -o cert-manager-webhook-netactuate .
