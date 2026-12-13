@@ -1,3 +1,4 @@
+// Command cert-manager-webhook-netactuate serves ACME DNS-01 challenges using NetActuate.
 package main
 
 import (
@@ -12,27 +13,27 @@ import (
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
 	cmmetav1 "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
-	"github.com/swills/cert-manager-webhook-netactuate/netactuate"
 	_ "golang.org/x/crypto/x509roots/fallback"
 	extapi "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
+
+	"github.com/swills/cert-manager-webhook-netactuate/netactuate"
 )
 
-var GroupName = os.Getenv("GROUP_NAME")
-
 func main() {
-	if GroupName == "" {
+	groupName := os.Getenv("GROUP_NAME")
+	if groupName == "" {
 		panic("GROUP_NAME must be specified")
 	}
 
 	// This will register our custom DNS provider with the webhook serving
-	// library, making it available as an API under the provided GroupName.
+	// library, making it available as an API under the provided groupName.
 	// You can register multiple DNS provider implementations with a single
 	// webhook, where the Name() method will be used to disambiguate between
 	// the different implementations.
-	cmd.RunWebhookServer(GroupName,
+	cmd.RunWebhookServer(groupName,
 		&customDNSProviderSolver{},
 	)
 }
@@ -83,7 +84,7 @@ type customDNSProviderConfig struct {
 // solvers configured with the same Name() **so long as they do not co-exist
 // within a single webhook deployment**.
 // For example, `cloudflare` may be used as the name of a solver.
-func (c *customDNSProviderSolver) Name() string {
+func (*customDNSProviderSolver) Name() string {
 	return "netactuate"
 }
 
@@ -93,18 +94,12 @@ func (c *customDNSProviderSolver) Name() string {
 // cert-manager itself will later perform a self check to ensure that the
 // solver has correctly configured the DNS provider.
 func (c *customDNSProviderSolver) Present(challengeRequest *v1alpha1.ChallengeRequest) error {
-	var err error
-
-	var cfg customDNSProviderConfig
-
-	cfg, err = loadConfig(challengeRequest.Config)
+	cfg, err := loadConfig(challengeRequest.Config)
 	if err != nil {
 		return err
 	}
 
-	var apiKey string
-
-	apiKey, err = c.loadAPIKey(cfg, challengeRequest)
+	apiKey, err := c.loadAPIKey(cfg, challengeRequest)
 	if err != nil {
 		return err
 	}
@@ -150,27 +145,18 @@ func (c *customDNSProviderSolver) Present(challengeRequest *v1alpha1.ChallengeRe
 // This is in order to facilitate multiple DNS validations for the same domain
 // concurrently.
 func (c *customDNSProviderSolver) CleanUp(challengeRequest *v1alpha1.ChallengeRequest) error {
-	var err error
-
-	var cfg customDNSProviderConfig
-
-	// add code that deletes a record from the DNS provider's console
-	cfg, err = loadConfig(challengeRequest.Config)
+	cfg, err := loadConfig(challengeRequest.Config)
 	if err != nil {
 		return err
 	}
 
-	var apiKey string
-
-	apiKey, err = c.loadAPIKey(cfg, challengeRequest)
+	apiKey, err := c.loadAPIKey(cfg, challengeRequest)
 	if err != nil {
 		return err
 	}
 
 	// 1. fetch the TXT record id
-	var dnsRecordList []netactuate.DNSRecord
-
-	dnsRecordList, err = netactuate.DNSRecordsGet(
+	dnsRecordList, err := netactuate.DNSRecordsGet(
 		apiKey,
 		netactuate.GetDomainFromZone(challengeRequest.ResolvedZone),
 	)
@@ -249,8 +235,11 @@ func (c *customDNSProviderSolver) Initialize(kubeClientConfig *rest.Config, _ <-
 	return nil
 }
 
-// loadAPIKey loads netactuate API key
-func (c *customDNSProviderSolver) loadAPIKey(cfg customDNSProviderConfig, challengeRequest *v1alpha1.ChallengeRequest) (string, error) { //nolint:lll
+// loadAPIKey loads netactuate API key.
+func (c *customDNSProviderSolver) loadAPIKey(
+	cfg customDNSProviderConfig,
+	challengeRequest *v1alpha1.ChallengeRequest,
+) (string, error) {
 	backGroundCtx := context.Background()
 
 	secret, err := c.client.CoreV1().Secrets(challengeRequest.ResourceNamespace).Get(

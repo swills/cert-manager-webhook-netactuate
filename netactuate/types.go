@@ -1,19 +1,6 @@
 package netactuate
 
-type ZoneSummary struct {
-	Name string `json:"name"`
-	Type string `json:"type"`
-	ID   int    `json:"id"`
-	TTL  int    `json:"ttl"`
-}
-
-type ZoneList struct {
-	Result  string        `json:"result"`
-	Message string        `json:"message"`
-	Data    []ZoneSummary `json:"data"`
-	Code    int           `json:"code"`
-}
-
+// DNSRecordPostResponseData describes a newly created DNS record.
 type DNSRecordPostResponseData struct {
 	ZoneType string `json:"type"`
 	Name     string `json:"name"`
@@ -23,12 +10,14 @@ type DNSRecordPostResponseData struct {
 	ID       int    `json:"id"`
 }
 
+// DNSRecordPostResponse holds the result of a record creation request.
 type DNSRecordPostResponse struct {
 	Result string                    `json:"result"`
 	Data   DNSRecordPostResponseData `json:"data"`
 	Code   int                       `json:"code"`
 }
 
+// DNSRecord identifies a record within a zone.
 type DNSRecord struct {
 	Name       string `json:"name"`
 	RecordType string `json:"type"`
@@ -37,6 +26,7 @@ type DNSRecord struct {
 	TTL        int    `json:"ttl"`
 }
 
+// DNSRecordListResponse contains the records returned for a domain.
 type DNSRecordListResponse struct {
 	Result  string      `json:"result"`
 	Message string      `json:"message"`

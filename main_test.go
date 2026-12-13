@@ -9,11 +9,7 @@ import (
 	acmetest "github.com/cert-manager/cert-manager/test/acme"
 )
 
-var (
-	zone = os.Getenv("TEST_ZONE_NAME")
-)
-
-func TestRunsSuite(t *testing.T) { //nolint:paralleltest,wsl
+func TestRunsSuite(t *testing.T) { //nolint:paralleltest // The suite uses a shared DNS zone.
 	// The manifest path should contain a file named config.json that is a
 	// snippet of valid configuration that should be included on the
 	// ChallengeRequest passed as part of the test cases.
@@ -21,7 +17,7 @@ func TestRunsSuite(t *testing.T) { //nolint:paralleltest,wsl
 
 	// Uncomment the below fixture when implementing your custom DNS provider
 	fixture := acmetest.NewFixture(&customDNSProviderSolver{},
-		acmetest.SetResolvedZone(zone),
+		acmetest.SetResolvedZone(os.Getenv("TEST_ZONE_NAME")),
 		acmetest.SetAllowAmbientCredentials(false),
 		acmetest.SetManifestPath("testdata/netactuate"),
 		acmetest.SetDNSServer("202.46.34.75:53"),

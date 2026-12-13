@@ -1,3 +1,4 @@
+// Package netactuate manages DNS records through the NetActuate API.
 package netactuate
 
 import (
@@ -10,12 +11,13 @@ import (
 	"strings"
 )
 
+// GetDomainFromZone removes the trailing root label from a DNS name.
 func GetDomainFromZone(fqdn string) string {
 	return strings.TrimSuffix(fqdn, ".")
 }
 
-// GetZoneID returns the zone ID for a domain name, if it exists
-func GetZoneID(domainName string, apiKey string) (int, error) {
+// GetZoneID returns the zone ID for a domain name, if it exists.
+func GetZoneID(domainName, apiKey string) (int, error) {
 	zoneList, err := DNSZoneGet(apiKey)
 	if err != nil {
 		return 0, fmt.Errorf("error getting zone: %w", err)
@@ -32,7 +34,7 @@ func GetZoneID(domainName string, apiKey string) (int, error) {
 
 // see https://docs.netactuate.com/reference/dns
 
-// DNSZoneGet returns a list of all DNS Zones for an account
+// DNSZoneGet returns a list of all DNS Zones for an account.
 func DNSZoneGet(apiKey string) (*ZoneList, error) {
 	var err error
 
@@ -42,7 +44,7 @@ func DNSZoneGet(apiKey string) (*ZoneList, error) {
 
 	var req *http.Request
 
-	req, err = http.NewRequestWithContext(backgroundContext, http.MethodGet, url, nil)
+	req, err = http.NewRequestWithContext(backgroundContext, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return nil, fmt.Errorf("error creating http request: %w", err)
 	}
@@ -81,8 +83,8 @@ func DNSZoneGet(apiKey string) (*ZoneList, error) {
 	return &zoneList, nil
 }
 
-// DNSRecordPost Adds a new DNS record to a Zone
-func DNSRecordPost(apiKey string, domainName string, recordType string, recordName string, recordContent string) error {
+// DNSRecordPost Adds a new DNS record to a Zone.
+func DNSRecordPost(apiKey, domainName, recordType, recordName, recordContent string) error {
 	var err error
 
 	var zoneID int
@@ -100,7 +102,7 @@ func DNSRecordPost(apiKey string, domainName string, recordType string, recordNa
 
 	var req *http.Request
 
-	req, err = http.NewRequestWithContext(backgroundContext, http.MethodPost, url, nil)
+	req, err = http.NewRequestWithContext(backgroundContext, http.MethodPost, url, http.NoBody)
 	if err != nil {
 		return fmt.Errorf("error creating http request: %w", err)
 	}
@@ -139,8 +141,8 @@ func DNSRecordPost(apiKey string, domainName string, recordType string, recordNa
 	return ErrUnknown
 }
 
-// DNSRecordsGet gets a list of DNS records for the given domain
-func DNSRecordsGet(apiKey string, domainName string) ([]DNSRecord, error) {
+// DNSRecordsGet gets a list of DNS records for the given domain.
+func DNSRecordsGet(apiKey, domainName string) ([]DNSRecord, error) {
 	var err error
 
 	var zoneID int
@@ -156,7 +158,7 @@ func DNSRecordsGet(apiKey string, domainName string) ([]DNSRecord, error) {
 
 	var req *http.Request
 
-	req, err = http.NewRequestWithContext(backgroundContext, http.MethodGet, url, nil)
+	req, err = http.NewRequestWithContext(backgroundContext, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return nil, fmt.Errorf("error creating http request: %w", err)
 	}
@@ -195,7 +197,7 @@ func DNSRecordsGet(apiKey string, domainName string) ([]DNSRecord, error) {
 	return dnsRecordListResponse.Data, nil
 }
 
-// DNSRecordDelete deletes a DNS record
+// DNSRecordDelete deletes a DNS record.
 func DNSRecordDelete(apiKey string, recordID int) error {
 	var err error
 
@@ -206,7 +208,7 @@ func DNSRecordDelete(apiKey string, recordID int) error {
 
 	var req *http.Request
 
-	req, err = http.NewRequestWithContext(backgroundContext, http.MethodDelete, url, nil)
+	req, err = http.NewRequestWithContext(backgroundContext, http.MethodDelete, url, http.NoBody)
 	if err != nil {
 		return fmt.Errorf("error creating http request: %w", err)
 	}

@@ -9,21 +9,31 @@ import (
 	"time"
 )
 
-var netactuateAPIKey = "your-api-key"
-var testDomain = "example.com"
+type testConfig struct {
+	key    string
+	domain string
+}
+
+func testCredentials(t *testing.T) testConfig {
+	t.Helper()
+
+	key := os.Getenv("NETACTUATE_API_KEY")
+	if key == "" || key == "your-api-key" {
+		t.Fatal("error getting api key")
+	}
+
+	domain := os.Getenv("TEST_DOMAIN")
+	if domain == "" || domain == "example.com" {
+		t.Fatal("error getting domain")
+	}
+
+	return testConfig{key: key, domain: domain}
+}
 
 func TestGetZoneID(t *testing.T) {
 	t.Parallel()
 
-	netactuateAPIKey = os.Getenv("NETACTUATE_API_KEY")
-	if netactuateAPIKey == "" || netactuateAPIKey == "your-api-key" {
-		t.Fatal("error getting api key")
-	}
-
-	testDomain = os.Getenv("TEST_DOMAIN")
-	if testDomain == "" || testDomain == "example.com" {
-		t.Fatal("error getting domain")
-	}
+	cfg := testCredentials(t)
 
 	type args struct {
 		domainName string
@@ -37,8 +47,8 @@ func TestGetZoneID(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name:    testDomain,
-			args:    args{domainName: testDomain, apiKey: netactuateAPIKey},
+			name:    cfg.domain,
+			args:    args{domainName: cfg.domain, apiKey: cfg.key},
 			want:    296650,
 			wantErr: false,
 		},
@@ -65,15 +75,7 @@ func TestGetZoneID(t *testing.T) {
 func TestDNSRecordPost(t *testing.T) {
 	t.Parallel()
 
-	netactuateAPIKey = os.Getenv("NETACTUATE_API_KEY")
-	if netactuateAPIKey == "" || netactuateAPIKey == "your-api-key" {
-		t.Fatal("error getting api key")
-	}
-
-	testDomain = os.Getenv("TEST_DOMAIN")
-	if testDomain == "" || testDomain == "example.com" {
-		t.Fatal("error getting domain")
-	}
+	cfg := testCredentials(t)
 
 	type args struct {
 		apiKey        string
@@ -89,10 +91,10 @@ func TestDNSRecordPost(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "test1",
+			name: "create record",
 			args: args{
-				apiKey:        netactuateAPIKey,
-				domainName:    testDomain,
+				apiKey:        cfg.key,
+				domainName:    cfg.domain,
 				recordType:    "A",
 				recordName:    "test" + strconv.FormatInt(time.Now().Unix(), 10),
 				recordContent: "1.1.1.1",
@@ -122,15 +124,7 @@ func TestDNSRecordPost(t *testing.T) {
 func TestDNSRecordsGet(t *testing.T) {
 	t.Parallel()
 
-	netactuateAPIKey = os.Getenv("NETACTUATE_API_KEY")
-	if netactuateAPIKey == "" || netactuateAPIKey == "your-api-key" {
-		t.Fatal("error getting api key")
-	}
-
-	testDomain = os.Getenv("TEST_DOMAIN")
-	if testDomain == "" || testDomain == "example.com" {
-		t.Fatal("error getting domain")
-	}
+	cfg := testCredentials(t)
 
 	type args struct {
 		apiKey     string
@@ -143,10 +137,10 @@ func TestDNSRecordsGet(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "test1",
+			name: "list records",
 			args: args{
-				apiKey:     netactuateAPIKey,
-				domainName: testDomain,
+				apiKey:     cfg.key,
+				domainName: cfg.domain,
 			},
 			wantErr: false,
 		},
@@ -169,14 +163,9 @@ func TestDNSRecordsGet(t *testing.T) {
 func TestDNSRecordDelete(t *testing.T) {
 	t.Parallel()
 
-	netactuateAPIKey = os.Getenv("NETACTUATE_API_KEY")
-	if netactuateAPIKey == "" || netactuateAPIKey == "your-api-key" {
-		t.Fatal("error getting api key")
-	}
+	cfg := testCredentials(t)
 
-	testDomain = os.Getenv("TEST_DOMAIN")
-	if testDomain == "" || testDomain == "example.com." ||
-		testDomain == "example.com" || testDomain == "example.coM." {
+	if cfg.domain == "example.com." || cfg.domain == "example.coM." {
 		t.Fatal("error getting domain")
 	}
 
@@ -201,9 +190,9 @@ func TestDNSRecordDelete(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "test1",
+			name: "delete record",
 			args: args{
-				apiKey:   netactuateAPIKey,
+				apiKey:   cfg.key,
 				recordID: int(testRecordIDInt64),
 			},
 		},

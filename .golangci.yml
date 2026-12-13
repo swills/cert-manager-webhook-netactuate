@@ -1,4 +1,5 @@
 version: "2"
+
 linters:
   enable:
     - asasalint
@@ -11,30 +12,47 @@ linters:
     - cyclop
     - decorder
     - dogsled
+    - dupl
     - dupword
     - durationcheck
+    - embeddedstructfieldcheck
     - err113
+    - errcheck
     - errchkjson
     - errname
     - errorlint
     - exhaustive
+    - exhaustruct_v5
+    - exptostd
+    - fatcontext
     - forbidigo
     - forcetypeassert
     - funlen
     - ginkgolinter
     - gocheckcompilerdirectives
+    - gochecknoglobals
+    - gochecknoinits
     - gochecksumtype
     - gocognit
+    - goconst
     - gocritic
     - gocyclo
+    - godoclint
+    - godot
+    - godox
     - goheader
     - goprintffuncname
     - gosec
     - gosmopolitan
+    - govet
     - grouper
+    - iface
     - importas
     - inamedparam
+    - ineffassign
     - interfacebloat
+    - intrange
+    - iotamixing
     - ireturn
     - lll
     - loggercheck
@@ -42,13 +60,17 @@ linters:
     - makezero
     - mirror
     - misspell
+    - mnd
+    - modernize
     - musttag
     - nakedret
     - nestif
     - nilerr
+    - nilnesserr
     - nilnil
     - nlreturn
     - noctx
+    - noinlineerr
     - nolintlint
     - nonamedreturns
     - nosprintfhostport
@@ -59,6 +81,7 @@ linters:
     - promlinter
     - protogetter
     - reassign
+    - recvcheck
     - revive
     - rowserrcheck
     - sloglint
@@ -72,6 +95,8 @@ linters:
     - tparallel
     - unconvert
     - unparam
+    - unqueryvet
+    - unused
     - usestdlibvars
     - usetesting
     - varnamelen
@@ -80,83 +105,87 @@ linters:
     - wrapcheck
     - wsl_v5
     - zerologlint
+  exclusions:
+    rules:
+      - path: _test\.go$
+        linters:
+          - exhaustruct_v5
+          - funlen
   settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
     cyclop:
-      max-complexity: 16
+      max-complexity: 15
     funlen:
-      lines: 100
-      statements: 55
+      statements: 50
+      lines: 75
+    gocritic:
+      enable-all: true
     govet:
+      enable-all: true
+    iface:
       enable:
-        - appends
-        - asmdecl
-        - assign
-        - atomic
-        - atomicalign
-        - bools
-        - buildtag
-        - cgocall
-        - composites
-        - copylocks
-        - deepequalerrors
-        - defers
-        - directive
-        - errorsas
-        - fieldalignment
-        - findcall
-        - framepointer
-        - httpresponse
-        - ifaceassert
-        - loopclosure
-        - lostcancel
-        - nilfunc
-        - nilness
-        - printf
-        - reflectvaluecompare
-        - shadow
-        - shift
-        - sigchanyzer
-        - slog
-        - sortslice
-        - stdmethods
-        - stringintconv
-        - structtag
-        - testinggoroutine
-        - tests
-        - timeformat
-        - unmarshal
-        - unreachable
-        - unsafeptr
-        - unusedresult
-        - unusedwrite
+        - identical
+        - unused
+        - opaque
+        - unexported
+    nestif:
+      min-complexity: 6
+    revive:
+      enable-all-rules: true
+      rules:
+        - name: line-length-limit
+          arguments:
+            - 120
+        - name: function-length
+          arguments:
+            - 50
+            - 75
+          exclude:
+            - TEST
+        - name: cyclomatic
+          arguments:
+            - 15
+        - name: cognitive-complexity
+          arguments:
+            - 15
+        - name: enforce-map-style
+          arguments:
+            - make
+        - name: exported
+          arguments:
+            - say-repetitive-instead-of-stutters
+            - check-private-receivers
+            - check-public-interface
+        - name: unhandled-error
+          arguments:
+            - ^bytes\.Buffer\.Write(String|Byte|Rune)?$
+            - ^strings\.Builder\.Write(String|Byte|Rune)?$
+        - name: add-constant
+          disabled: true
+        - name: use-any
+          disabled: true
+    exhaustruct_v5:
+      allow-empty: true
+      allow-empty-declarations: true
     ireturn:
       allow:
         - error
         - stdlib
-        - sqlmock
-    wrapcheck:
-      ignore-package-globs:
-        - google.golang.org/grpc/internal/status
-        - google.golang.org/grpc/status
-  exclusions:
-    generated: lax
-    presets:
-      - comments
-      - common-false-positives
-      - legacy
-      - std-error-handling
-    rules:
-      - linters:
-          - funlen
-          - gosec
-        path: _test.go
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
+    lll:
+      tab-width: 4
+    gocognit:
+      min-complexity: 15
+    gocyclo:
+      min-complexity: 15
+
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
+  uniq-by-line: false
+
 formatters:
   enable:
     - gci
@@ -167,10 +196,5 @@ formatters:
       sections:
         - standard
         - default
+        - localmodule
       custom-order: true
-  exclusions:
-    generated: lax
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
