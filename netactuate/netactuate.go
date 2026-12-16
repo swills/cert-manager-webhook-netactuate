@@ -58,13 +58,13 @@ func DNSZoneGet(apiKey string) (*ZoneList, error) {
 		return nil, fmt.Errorf("error making http request: %w", err)
 	}
 
-	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("error response from netactuate api: %s, %w", res.Status, ErrHTTPNotOK)
-	}
-
 	defer func() {
 		_ = res.Body.Close()
 	}()
+
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("error response from netactuate api: %s, %w", res.Status, ErrHTTPNotOK)
+	}
 
 	var body []byte
 
@@ -222,13 +222,13 @@ func DNSRecordDelete(apiKey string, recordID int) error {
 		return fmt.Errorf("error making http request: %w", err)
 	}
 
-	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("error response from netactuate api: %s, %w", res.Status, ErrHTTPNotOK)
-	}
-
 	defer func() {
 		_ = res.Body.Close()
 	}()
+
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("error response from netactuate api: %s, %w", res.Status, ErrHTTPNotOK)
+	}
 
 	var body []byte
 
